@@ -142,6 +142,13 @@ currencyButtons.forEach((button) => {
 
 checkoutButton?.addEventListener('click', async () => {
   const apiBaseUrl = window.FREEFLOW_PAYMENT_CONFIG?.apiBaseUrl?.replace(/\/$/, '');
+  const buildApiUrl = (path) => {
+    const base = new URL(apiBaseUrl);
+    const sharecode = base.searchParams.get('sharecode');
+    const url = new URL(path, base);
+    if (sharecode) url.searchParams.set('sharecode', sharecode);
+    return url.toString();
+  };
   checkoutError.hidden = true;
   if (!apiBaseUrl) {
     checkoutError.textContent = '支付服务地址尚未配置，请稍后重试或联系我们。';
@@ -151,7 +158,7 @@ checkoutButton?.addEventListener('click', async () => {
   checkoutButton.disabled = true;
   checkoutButton.textContent = '正在创建安全支付订单…';
   try {
-    const response = await fetch(`${apiBaseUrl}/api/checkout`, {
+    const response = await fetch(buildApiUrl('/api/checkout'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ currency: selectedCurrency, email: buyerEmail.value.trim() }),

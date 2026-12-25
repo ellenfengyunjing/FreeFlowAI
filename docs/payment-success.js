@@ -1,7 +1,14 @@
 const params = new URLSearchParams(window.location.search);
 const orderId = params.get('order') || '';
 const accessToken = params.get('token') || '';
-const apiBaseUrl = window.FREEFLOW_PAYMENT_CONFIG?.apiBaseUrl?.replace(/\/$/, '');
+const rawApiBaseUrl = window.FREEFLOW_PAYMENT_CONFIG?.apiBaseUrl?.replace(/\/$/, '');
+const buildApiUrl = (path) => {
+  const base = new URL(rawApiBaseUrl);
+  const sharecode = base.searchParams.get('sharecode');
+  const url = new URL(path, base);
+  if (sharecode) url.searchParams.set('sharecode', sharecode);
+  return url.toString();
+};
 const icon = document.getElementById('status-icon');
 const title = document.getElementById('status-title');
 const description = document.getElementById('status-description');
@@ -47,14 +54,14 @@ function schedulePoll() {
 async function checkOrder() {
   window.clearTimeout(pollTimer);
   retryButton.hidden = true;
-  if (!orderId || !accessToken || !apiBaseUrl) {
+  if (!orderId || !accessToken || !rawApiBaseUrl) {
     showState('error', '订单访问信息不完整', '请使用支付后自动返回的完整链接，或返回会员页面重新发起支付。');
     return;
   }
   orderReference.hidden = false;
   document.getElementById('order-number').textContent = orderId;
   try {
-    const response = await fetch(`${apiBaseUrl}/api/orders/${encodeURIComponent(orderId)}?token=${encodeURIComponent(accessToken)}`, {
+    const response = await fetch(`${buildApiUrl(`/api/orders/${encodeURIComponent(orderId)}`)}&token=${encodeURIComponent(accessToken)}`, {
       headers: { Accept: 'application/json' },
       cache: 'no-store',
     });
