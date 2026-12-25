@@ -171,7 +171,7 @@
             <div class="member-price"><del>¥699 / 年</del><div><small>¥</small>399<span>/ 年</span></div></div>
             <p class="member-promo"><strong>仅限前 30 位</strong> · 名额满后恢复原价 ¥699/年 · 先到先得</p>
             <button class="button button-white member-buy" type="button" data-open-payment>抢前 30 位 · 399 元加入 <span>↗</span></button>
-            <p class="payment-note">付款后自动解锁会员权益和知识库等；弹窗可复制链接与密码并直接打开。<br>当前为前端流程演示，不产生真实扣款。</p>
+            <p class="payment-note">一次性购买，会员有效 365 天，不自动续费。<br>支付由 Waffo Pancake 提供，确认到账后自动解锁知识库。</p>
           </div>
           <div class="member-benefits">
             <div class="price-value"><b><em>解锁价 399 元</em> · 市面价值 1,046 元权益</b><span>工具箱 399 元 + 线下活动 3 场 597 元 + 50 元产品代金券</span></div>
@@ -224,33 +224,35 @@
 
   <footer class="footer"><div class="container"><div class="footer-brand"><a class="brand" href="#top"><img class="brand-logo" src="./assets/freeflow-ai-white.png" alt="FreeFlow AI"></a><p>深圳市自在无界科技有限公司<br>企业 AI 自动化落地 · 培训 · 转型咨询</p></div><div class="footer-links"><div><b>服务</b><a href="#member">AI 实战年度会员</a><a href="#services">FDE 企业定制</a></div><div><b>了解</b><a href="#cases">全部客户案例</a><a href="#training">企业培训</a><a href="#about">创始人介绍</a></div><div><b>联系</b><a href="#contact">预约咨询</a><a href="https://www.freeflow-ai.com/" target="_blank" rel="noopener">当前线上官网</a></div></div></div><div class="container footer-bottom"><span>© 2026 FreeFlow AI 自在无界</span><span>本地预览版 · 尚未部署</span></div></footer>
 
-  <!-- 前端支付与知识库解锁演示：不发生真实扣款 -->
+  <!-- Waffo 安全收银台：支付结果由后端 Webhook 确认，前端不保存知识库密码 -->
   <dialog class="payment-modal" id="payment-modal" aria-labelledby="payment-title">
     <button class="modal-close" type="button" data-close-payment aria-label="关闭">×</button>
     <div id="payment-step">
-      <span class="modal-kicker">MEMBERSHIP CHECKOUT · 前端演示</span>
+      <span class="modal-kicker">MEMBERSHIP CHECKOUT · 安全支付</span>
       <h2 id="payment-title">AI 实战年度会员</h2>
       <p class="modal-subtitle">工具箱 + 实操知识库 + 会员活动 + 全年答疑</p>
-      <div class="checkout-price"><del>¥699</del><strong>¥399</strong><span>/ 年 · 仅限前 30 位</span></div>
-      <p class="checkout-urgency">先到先得，前 30 位满额后恢复原价 ¥699/年</p>
-      <div class="checkout-summary"><span>年度会员</span><b>399.00 元</b><span>解锁权益</span><b>市面价值 1,046 元</b><span>会员有效期</span><b>365 天</b><span>知识库访问</span><b>付款后自动解锁</b></div>
-      <div class="payment-method"><span>支付方式</span><div><button type="button" class="selected">微信支付</button><button type="button">支付宝</button></div><small>支付接口后续接入，当前不会真实扣款</small></div>
-      <button class="button button-white checkout-button" id="demo-pay" type="button">模拟付款并解锁知识库 <span>↗</span></button>
-      <p class="demo-disclaimer">仅用于预览付款后的前端解锁流程，不产生订单或真实扣款。</p>
-    </div>
-    <div id="unlock-step" class="unlock-step" hidden>
-      <div class="unlock-icon">✓</div><span class="modal-kicker">UNLOCKED · 已解锁</span>
-      <h2>会员权益与知识库已解锁</h2><p class="modal-subtitle">欢迎加入 AI 实战年度会员。无需登录即可复制访问信息，或直接打开知识库。</p>
-      <div class="knowledge-card"><span>飞书知识库</span><a id="knowledge-link" href="https://ccnkpg6fj0oc.feishu.cn/wiki/BojEwgFQBi7vO0kLyrdcUlCDnxd" target="_blank" rel="noopener">https://ccnkpg6fj0oc.feishu.cn/wiki/BojEwgFQBi7vO0kLyrdcUlCDnxd</a><div>访问密码 <code id="knowledge-password">255g222&amp;</code></div></div>
-      <div class="unlock-actions"><a class="button button-white" href="https://ccnkpg6fj0oc.feishu.cn/wiki/BojEwgFQBi7vO0kLyrdcUlCDnxd" target="_blank" rel="noopener">打开知识库 <span>↗</span></a><button class="button button-ghost" id="copy-knowledge" type="button">复制链接与密码</button></div>
-      <p class="demo-disclaimer">请妥善保存访问信息，勿向非会员公开转发。</p>
+      <div class="checkout-price"><del id="checkout-original-price">¥699</del><strong id="checkout-amount">¥399</strong><span>/ 365 天 · 不自动续费</span></div>
+      <p class="checkout-urgency" id="checkout-urgency">CNY 399 仅限前 30 位，满额后恢复 ¥699</p>
+      <div class="checkout-summary"><span>年度会员</span><b id="checkout-summary-price">399.00 元</b><span>解锁权益</span><b>市面价值 1,046 元</b><span>会员有效期</span><b>365 天</b><span>知识库访问</span><b>确认到账后自动解锁</b></div>
+      <div class="payment-method" role="group" aria-label="选择支付地区和币种">
+        <span>支付地区 / 币种</span>
+        <div>
+          <button type="button" class="selected" data-currency="CNY" aria-pressed="true">中国大陆 · ¥399<small>微信支付 / 支付宝</small></button>
+          <button type="button" data-currency="USD" aria-pressed="false">International · $59<small>国际卡 / Apple Pay / Google Pay</small></button>
+        </div>
+        <small id="payment-method-note">CNY 订单支持微信支付和支付宝，在 Waffo 收银台中选择。</small>
+      </div>
+      <label class="checkout-email" for="buyer-email">接收订单的邮箱（可选）<input id="buyer-email" type="email" maxlength="64" autocomplete="email" placeholder="也可在收银台填写"></label>
+      <p class="checkout-error" id="checkout-error" role="alert" hidden></p>
+      <button class="button button-white checkout-button" id="start-checkout" type="button">前往安全支付 <span>↗</span></button>
+      <p class="demo-disclaimer">将跳转至 Waffo Pancake 托管收银台。支付跳转不代表已到账，系统确认订单完成后才会显示知识库凭证。</p>
     </div>
   </dialog>
   <dialog class="image-lightbox" id="image-lightbox" aria-label="查看案例大图">
     <button class="lightbox-close" type="button" aria-label="关闭大图">×</button>
     <div class="lightbox-stage"><img id="lightbox-image" src="" alt=""><p id="lightbox-caption"></p><span>点击空白处或按 Esc 返回</span></div>
   </dialog>
-  <div class="toast" id="toast" role="status" aria-live="polite">已复制知识库链接与访问密码</div>
+  <script src="./payment-config.js"></script>
   <script src="./script.js"></script>
 </body>
 </html>

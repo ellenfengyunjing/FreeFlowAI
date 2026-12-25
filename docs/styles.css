@@ -227,3 +227,15 @@ body.lightbox-open{overflow:hidden}
   .lightbox-close{right:14px;top:14px;width:38px;height:38px}
 }
 
+/* Waffo 双币种安全收银台 */
+.payment-method button{line-height:1.5;min-height:58px}
+.payment-method button small{display:block;margin-top:3px;font-size:8px;color:#858590;line-height:1.45}
+.payment-method button.selected small{color:#d6d6de}
+.checkout-email{display:grid;gap:8px;margin:-4px 0 18px;font-size:11px;color:#b4b4bd}
+.checkout-email input{width:100%;height:44px;padding:0 13px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.04);color:#fff;font:inherit;outline:none}
+.checkout-email input:focus{border-color:rgba(156,236,255,.65);box-shadow:0 0 0 3px rgba(156,236,255,.08)}
+.checkout-email input::placeholder{color:#666672}
+.checkout-error{padding:11px 13px;margin:0 0 14px;border:1px solid rgba(255,155,184,.28);border-radius:9px;background:rgba(255,90,140,.07);color:#ffc0d3;font-size:11px;line-height:1.6}
+.checkout-button:disabled{opacity:.55;cursor:wait;transform:none}
+@media(max-width:540px){.payment-method>div{flex-direction:column}.payment-method button{min-height:52px}}
+
