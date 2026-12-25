@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#000000">
+  <title>会员支付状态｜FreeFlow AI</title>
+  <link rel="icon" type="image/webp" href="./assets/logo-mark.webp">
+  <link rel="stylesheet" href="./payment-success.css">
+  <script defer src="./payment-config.js"></script>
+  <script defer src="./payment-success.js"></script>
+</head>
+<body>
+  <div class="liquid" aria-hidden="true"></div>
+  <header class="topbar"><a href="./index.html" aria-label="返回 FreeFlow AI 首页"><img src="./assets/freeflow-ai-white.png" alt="FreeFlow AI"></a></header>
+  <main class="payment-result">
+    <section class="result-card" aria-live="polite">
+      <div class="status-icon pending" id="status-icon"><span></span></div>
+      <p class="kicker">MEMBERSHIP PAYMENT · 会员支付状态</p>
+      <h1 id="status-title">正在确认支付结果</h1>
+      <p class="description" id="status-description">正在向支付服务查询订单，请不要关闭页面。</p>
+      <div class="order-reference" id="order-reference" hidden>订单号 <code id="order-number"></code></div>
+
+      <section class="knowledge-card" id="knowledge-card" hidden>
+        <span class="kicker">MEMBERSHIP UNLOCKED · 会员权益已解锁</span>
+        <h2>FreeFlow AI 实战知识库</h2>
+        <p>会员有效期至 <strong id="membership-expiry"></strong>。请妥善保存以下访问信息，勿向非会员公开转发。</p>
+        <div class="credential"><span>飞书知识库链接</span><a id="knowledge-link" href="#" target="_blank" rel="noopener noreferrer nofollow">打开知识库 ↗</a></div>
+        <div class="credential"><span>访问密码</span><code id="knowledge-password"></code></div>
+        <div class="access-actions"><a class="button primary" id="open-knowledge" href="#" target="_blank" rel="noopener noreferrer nofollow">打开知识库 ↗</a><button class="button secondary" id="copy-knowledge" type="button">复制链接与密码</button></div>
+      </section>
+
+      <div class="result-actions"><button class="button secondary" id="retry-status" type="button" hidden>重新查询</button><a class="button secondary" href="./index.html#member">返回会员页面</a></div>
+      <p class="support">支付跳转不代表已到账。只有 Waffo Webhook 验证通过后，页面才会显示知识库凭证。</p>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

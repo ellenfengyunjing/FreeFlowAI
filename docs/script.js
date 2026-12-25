@@ -90,21 +90,18 @@ trainingTrack?.addEventListener('keydown', (event) => {
 window.addEventListener('resize', updateTraining);
 updateTraining();
 
-// 年度会员：仅演示前端付款和知识库解锁，不发生真实扣款。
+// 年度会员：服务端创建 Waffo 收银台，当前标签页跳转；不在前端保存支付密钥或知识库密码。
 const paymentModal = document.getElementById('payment-modal');
-const paymentStep = document.getElementById('payment-step');
-const unlockStep = document.getElementById('unlock-step');
 const openPaymentButton = document.querySelector('[data-open-payment]');
 const closePaymentButton = document.querySelector('[data-close-payment]');
-const demoPayButton = document.getElementById('demo-pay');
-const copyKnowledgeButton = document.getElementById('copy-knowledge');
-const toast = document.getElementById('toast');
-let memberUnlocked = false;
-let toastTimer;
+const checkoutButton = document.getElementById('start-checkout');
+const checkoutError = document.getElementById('checkout-error');
+const buyerEmail = document.getElementById('buyer-email');
+const currencyButtons = [...document.querySelectorAll('[data-currency]')];
+let selectedCurrency = 'CNY';
 
 const openPayment = () => {
-  paymentStep.hidden = memberUnlocked;
-  unlockStep.hidden = !memberUnlocked;
+  checkoutError.hidden = true;
   document.body.classList.add('modal-open');
   if (typeof paymentModal.showModal === 'function') paymentModal.showModal();
   else paymentModal.setAttribute('open', '');
@@ -120,52 +117,62 @@ paymentModal?.addEventListener('close', () => document.body.classList.remove('mo
 paymentModal?.addEventListener('click', (event) => {
   if (event.target === paymentModal) closePayment();
 });
-document.querySelectorAll('.payment-method button').forEach((button) => {
-  button.addEventListener('click', () => {
-    document.querySelectorAll('.payment-method button').forEach((item) => item.classList.remove('selected'));
-    button.classList.add('selected');
+
+const updateCheckoutCurrency = (currency) => {
+  selectedCurrency = currency;
+  const domestic = currency === 'CNY';
+  document.getElementById('checkout-original-price').textContent = domestic ? '¥699' : '';
+  document.getElementById('checkout-amount').textContent = domestic ? '¥399' : '$59';
+  document.getElementById('checkout-summary-price').textContent = domestic ? '399.00 元' : '59.00 美元';
+  document.getElementById('checkout-urgency').textContent = domestic
+    ? 'CNY 399 仅限前 30 位，满额后恢复 ¥699'
+    : 'International membership · one-time payment · 365 days';
+  document.getElementById('payment-method-note').textContent = domestic
+    ? 'CNY 订单支持微信支付和支付宝，在 Waffo 收银台中选择。'
+    : 'USD orders support cards, Apple Pay, Google Pay and other available methods.';
+  currencyButtons.forEach((button) => {
+    const selected = button.dataset.currency === currency;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
   });
-});
-demoPayButton?.addEventListener('click', () => {
-  demoPayButton.disabled = true;
-  demoPayButton.textContent = '正在确认前端演示状态…';
-  window.setTimeout(() => {
-    memberUnlocked = true;
-    paymentStep.hidden = true;
-    unlockStep.hidden = false;
-    demoPayButton.disabled = false;
-    demoPayButton.innerHTML = '模拟付款并解锁知识库 <span>↗</span>';
-  }, 650);
+};
+currencyButtons.forEach((button) => {
+  button.addEventListener('click', () => updateCheckoutCurrency(button.dataset.currency));
 });
 
-const showToast = (message) => {
-  toast.textContent = message;
-  toast.classList.add('show');
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2400);
-};
-const copyText = async (text) => {
-  if (navigator.clipboard && window.isSecureContext) {
-    await navigator.clipboard.writeText(text);
+checkoutButton?.addEventListener('click', async () => {
+  const apiBaseUrl = window.FREEFLOW_PAYMENT_CONFIG?.apiBaseUrl?.replace(/\/$/, '');
+  const buildApiUrl = (path) => {
+    const base = new URL(apiBaseUrl);
+    const sharecode = base.searchParams.get('sharecode');
+    const url = new URL(path, base);
+    if (sharecode) url.searchParams.set('sharecode', sharecode);
+    return url.toString();
+  };
+  checkoutError.hidden = true;
+  if (!apiBaseUrl) {
+    checkoutError.textContent = '支付服务地址尚未配置，请稍后重试或联系我们。';
+    checkoutError.hidden = false;
     return;
   }
-  const input = document.createElement('textarea');
-  input.value = text;
-  input.style.position = 'fixed';
-  input.style.opacity = '0';
-  document.body.appendChild(input);
-  input.select();
-  document.execCommand('copy');
-  input.remove();
-};
-copyKnowledgeButton?.addEventListener('click', async () => {
-  const link = document.getElementById('knowledge-link').href;
-  const password = document.getElementById('knowledge-password').textContent;
+  checkoutButton.disabled = true;
+  checkoutButton.textContent = '正在创建安全支付订单…';
   try {
-    await copyText(`FreeFlow AI 实战知识库\n链接：${link}\n访问密码：${password}`);
-    showToast('已复制知识库链接与访问密码');
-  } catch {
-    showToast('复制失败，请手动复制链接与密码');
+    const response = await fetch(buildApiUrl('/api/checkout'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ currency: selectedCurrency, email: buyerEmail.value.trim() }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || '暂时无法创建支付订单，请稍后重试。');
+    const checkoutUrl = new URL(result.checkoutUrl);
+    if (checkoutUrl.protocol !== 'https:') throw new Error('支付地址不安全，已停止跳转。');
+    window.location.assign(checkoutUrl.toString());
+  } catch (error) {
+    checkoutError.textContent = error.message || '支付服务暂时不可用，请稍后重试。';
+    checkoutError.hidden = false;
+    checkoutButton.disabled = false;
+    checkoutButton.innerHTML = '前往安全支付 <span>↗</span>';
   }
 });
 
